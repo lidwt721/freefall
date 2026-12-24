@@ -166,7 +166,7 @@ public struct LabelPill: View {
                 .frame(width: 18, height: 18)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Stop task")
+            .accessibilityLabel(L10n.tr("Stop task"))
         }
         .padding(.leading, 10)
         .padding(.trailing, 4)
@@ -243,7 +243,7 @@ public struct ConfirmPill: View {
         .fixedSize()
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Freefall wants to \(summary.lowercased()) in \(secs) seconds")
-        .accessibilityAction(named: "Cancel", onCancel)
+        .accessibilityAction(named: L10n.tr("Cancel"), onCancel)
         .accessibilityAction(named: "Do it now") { onApprove(.accessibility) }
     }
 

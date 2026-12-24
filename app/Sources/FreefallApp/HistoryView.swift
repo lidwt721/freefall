@@ -45,13 +45,13 @@ struct HistoryView: View {
                     }
                 }
             }
-            .searchable(text: $query, placement: .sidebar, prompt: "Search tasks")
+            .searchable(text: $query, placement: .sidebar, prompt: L10n.tr("Search tasks"))
             .navigationSplitViewColumnWidth(230)
         } detail: {
             if let t = Self.detailTask(from: state.tasks, matching: query, selection: selection) {
                 detail(t)
             } else {
-                Text(Self.searchTerm(query).isEmpty ? "No tasks yet" : "No tasks match your search").font(T.body).foregroundStyle(P.ink2)
+                Text(Self.searchTerm(query).isEmpty ? L10n.tr("No tasks yet") : L10n.tr("No tasks match your search")).font(T.body).foregroundStyle(P.ink2)
             }
         }
         .tint(P.canopy)

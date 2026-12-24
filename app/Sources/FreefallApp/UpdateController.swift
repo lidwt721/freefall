@@ -169,7 +169,7 @@ final class UpdateController: NSObject {
         let a = alert("Freefall \(o.version) is available (you have \(o.current)). Download?",
                       "\(ByteCountFormatter.string(fromByteCount: o.asset.size, countStyle: .file)) from GitHub. "
                       + "Freefall checks its signature before anything is installed.",
-                      buttons: ["Download", "Later", "Release notes"])
+                      buttons: [L10n.tr("Download"), L10n.tr("Later"), "Release notes"])
         switch a {
         case .alertFirstButtonReturn: download(o)
         case .alertThirdButtonReturn: if let u = o.notesURL { NSWorkspace.shared.open(u) }
@@ -219,7 +219,7 @@ final class UpdateController: NSObject {
     func askToRestart(_ o: UpdateCheck.Offer, _ s: UpdateInstaller.Staged) {
         var info = "Freefall \(o.version) is downloaded and verified. Freefall quits and opens again."
         if let note = s.note { info += "\n\n" + note }
-        let a = alert("Ready. Restart and install?", info, buttons: ["Restart", "Later"], safeDefault: 1)
+        let a = alert("Ready. Restart and install?", info, buttons: ["Restart", L10n.tr("Later")], safeDefault: 1)
         guard a == .alertFirstButtonReturn else { return }
         if case .waitForTask(let why) = UpdateCheck.installGate(taskRunning: taskRunning) {
             tell(why, releases: nil)
@@ -288,14 +288,14 @@ final class UpdateController: NSObject {
     // MARK: - Words
 
     func fail(_ words: String, releases: URL?) {
-        if alert("Freefall could not update", words, buttons: releases == nil ? ["OK"] : ["OK", "View releases"])
+        if alert("Freefall could not update", words, buttons: releases == nil ? [L10n.tr("OK")] : [L10n.tr("OK"), "View releases"])
             == .alertSecondButtonReturn, let releases {
             NSWorkspace.shared.open(releases)
         }
     }
 
     func tell(_ words: String, releases: URL?) {
-        if alert(words, "", buttons: releases == nil ? ["OK"] : ["OK", "View releases"]) == .alertSecondButtonReturn,
+        if alert(words, "", buttons: releases == nil ? [L10n.tr("OK")] : [L10n.tr("OK"), "View releases"]) == .alertSecondButtonReturn,
            let releases {
             NSWorkspace.shared.open(releases)
         }

@@ -175,7 +175,7 @@ public enum SystemShortcuts {
 
     /// Shown in Settings > Shortcuts and the popover when the chosen shortcut is one macOS holds.
     public static func note(_ s: Shortcut) -> String {
-        "\(s.display) also switches the keyboard input source on this Mac. Pick another shortcut, for example \(fallbackTalk.display)."
+        L10n.tr("%@ also switches the keyboard input source on this Mac. Pick another shortcut, for example %@.", s.display, fallbackTalk.display)
     }
 }
 

@@ -164,7 +164,7 @@ struct SettingsView: View {
                     ForEach(PointerTolerance.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
-                Text(state.pointerTolerance.note + " Used in Drive and Dry-run.").font(T.callout).foregroundStyle(P.ink2)
+                Text(state.pointerTolerance.note + L10n.tr(" Used in Drive and Dry-run.")).font(T.callout).foregroundStyle(P.ink2)
             }
         }
     }
@@ -188,7 +188,7 @@ struct SettingsView: View {
                         .font(T.callout).foregroundStyle(P.ink2)
                 }
             }
-            LabeledContent("Provider and model") {
+            LabeledContent(L10n.tr("Provider and model")) {
                 HStack {
                     Picker("", selection: Binding(get: { state.provider }, set: { name in
                         state.provider = name
@@ -211,8 +211,8 @@ struct SettingsView: View {
             switch state.status {
             case .connected: return ("Connected", P.landed)
             case .connecting: return ("Connecting", P.hold)
-            case .unreachable: return ("Not reachable", P.cutaway)
-            case .off: return ("Not connected", P.ink3)
+            case .unreachable: return (L10n.tr("Not reachable"), P.cutaway)
+            case .off: return (L10n.tr("Not connected"), P.ink3)
             }
         }()
         return HStack(spacing: 5) {
@@ -235,7 +235,7 @@ struct SettingsView: View {
                     keyDraft = KeychainDraft()
                 }
                 if KeychainStore.has(account: keyAccount) && !keyDraft.replacing {
-                    LabeledContent("Saved in Keychain") {
+                    LabeledContent(L10n.tr("Saved in Keychain")) {
                         Button(L10n.tr("Replace")) { keyDraft.beginReplacement() }
                     }
                 } else {
@@ -272,8 +272,8 @@ struct SettingsView: View {
                 }
                 Text(state.sendingText + ".").font(T.callout).foregroundStyle(P.ink2)
                 Text(state.captureMode == .screen
-                     ? "Every window on the display you are using streams to the model while Freefall runs, plus your voice and the text of the app you are using."
-                     : "Only that app's windows are sent; everything else is blacked out, and Freefall reads and acts in that app only.")
+                     ? L10n.tr("Every window on the display you are using streams to the model while Freefall runs, plus your voice and the text of the app you are using.")
+                     : L10n.tr("Only that app's windows are sent; everything else is blacked out, and Freefall reads and acts in that app only."))
                     .font(T.callout).foregroundStyle(P.ink2)
                 if state.companion.memoryEnabled {
                     Text(state.shownRecipients.isEmpty ? Disclosure.memoryLocal : Disclosure.memorySent)
@@ -295,7 +295,7 @@ struct SettingsView: View {
             appNotesSection
             Section(header: FormHeader(L10n.tr("Permissions"))) {
                 let granted = state.currentPermissions()
-                permissionRow("Screen Recording", granted.screenRecordingWorks) {
+                permissionRow(L10n.tr("Screen Recording"), granted.screenRecordingWorks) {
                     PermissionsModel.open("Privacy_ScreenCapture")
                 }
                 permissionRow(ControlPermission.name(), granted.accessibility) {
@@ -307,7 +307,7 @@ struct SettingsView: View {
                 if let stale = InputReadiness.staleGrantNote(granted) {
                     Text(stale).font(T.callout).foregroundStyle(P.ink2)
                 }
-                permissionRow("Microphone", mic.status == .authorized,
+                permissionRow(L10n.tr("Microphone"), mic.status == .authorized,
                               button: mic.status == .notDetermined ? "Allow" : "Open") {
                     Task { await mic.resolve { PermissionsModel.open("Privacy_Microphone") } }
                 }
@@ -338,28 +338,28 @@ struct SettingsView: View {
 
     var shortcuts: some View {
         Form {
-            Section(header: FormHeader("Keys")) {
-                LabeledContent("Push to talk (hold)") {
+            Section(header: FormHeader(L10n.tr("Keys"))) {
+                LabeledContent(L10n.tr("Push to talk (hold)")) {
                     ShortcutRecorder(current: state.companion.talk, others: [state.companion.stop, state.companion.open],
                                      clearable: false) { s in
                         if let s { state.companion.talk = s }
                     }
                 }
-                LabeledContent("Open the command box") {
+                LabeledContent(L10n.tr("Open the command box")) {
                     ShortcutRecorder(current: state.companion.open, others: [state.companion.talk, state.companion.stop],
                                      clearable: true) { s in
                         state.companion.open = s
                     }
                 }
                 if let note = state.openShortcutNote { Text(note).font(T.callout).foregroundStyle(P.cutaway) }
-                LabeledContent("Stop everything") { Keycap(text: "Esc Esc") }
-                LabeledContent("Also stop with") {
+                LabeledContent(L10n.tr("Stop everything")) { Keycap(text: "Esc Esc") }
+                LabeledContent(L10n.tr("Also stop with")) {
                     ShortcutRecorder(current: state.companion.stop, others: [state.companion.talk, state.companion.open],
                                      clearable: true) { s in
                         state.companion.stop = s
                     }
                 }
-                LabeledContent("Confirm / cancel") { HStack { Keycap(text: "Return"); Keycap(text: "Esc") } }
+                LabeledContent(L10n.tr("Confirm / cancel")) { HStack { Keycap(text: "Return"); Keycap(text: "Esc") } }
                 if let note = state.shortcutNote { Text(note).font(T.callout).foregroundStyle(P.cutaway) }
                 Text(L10n.tr("Esc twice always stops everything and cannot be changed. Shortcuts macOS already uses (Spotlight, screenshots, app switching and others) are refused."))
                     .font(T.callout).foregroundStyle(P.ink2)
@@ -438,7 +438,7 @@ struct SettingsView: View {
                     Spacer()
                     Text(L10n.tr("Slow")).font(T.caption).foregroundStyle(P.ink3)
                     Slider(value: $state.voiceRate, in: 0...1).frame(width: 150)
-                        .accessibilityLabel("Speech rate")
+                        .accessibilityLabel(L10n.tr("Speech rate"))
                     Text(L10n.tr("Fast")).font(T.caption).foregroundStyle(P.ink3)
                 }
                 .disabled(!state.voiceOn)
@@ -448,10 +448,10 @@ struct SettingsView: View {
                 }
                 .disabled(!state.voiceOn)
                 Text(state.voiceEngine == .system
-                     ? "Spoken on this Mac: no key, nothing leaves your computer. The talk keys or Esc stop it at once."
+                     ? L10n.tr("Spoken on this Mac: no key, nothing leaves your computer. The talk keys or Esc stop it at once.")
                      : (KeychainStore.has(account: "OPENAI_API_KEY")
-                        ? "Each reply's text goes to OpenAI with your OpenAI key and plays as it streams. The talk keys or Esc stop it at once."
-                        : "Needs an OpenAI key (Settings > Models). Until then replies are spoken on this Mac."))
+                        ? L10n.tr("Each reply's text goes to OpenAI with your OpenAI key and plays as it streams. The talk keys or Esc stop it at once.")
+                        : L10n.tr("Needs an OpenAI key (Settings > Models). Until then replies are spoken on this Mac.")))
                     .font(T.callout).foregroundStyle(P.ink2)
             }
         }
@@ -582,7 +582,7 @@ struct SettingsView: View {
             }
             Section(header: FormHeader(L10n.tr("Something not working?"))) {
                 HStack {
-                    Button(L10n.tr("Copy a report")) { reportNote = state.pasteboard.write(state.diagnosticReport()) ? "Copied" : "Could not copy" }
+                    Button(L10n.tr("Copy a report")) { reportNote = state.pasteboard.write(state.diagnosticReport()) ? "Copied" : L10n.tr("Could not copy") }
                     if let reportNote { Text(reportNote).font(T.caption).foregroundStyle(P.ink2) }
                 }
                 Text(DiagnosticReport.contents).font(T.callout).foregroundStyle(P.ink2)
