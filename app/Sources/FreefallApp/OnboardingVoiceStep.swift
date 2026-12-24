@@ -28,11 +28,11 @@ extension OnboardingView {
 
             speechModelList
 
-            OBSwitch(title: "Also speak replies", detail: "Off by default. Answers are always written on screen; this reads them out loud too.",
+            OBSwitch(title: "Also speak replies", detail: L10n.tr("Off by default. Answers are always written on screen; this reads them out loud too."),
                      isOn: $state.voiceOn, hint: "Turns spoken replies on or off. Answers stay written on screen either way.")
             if state.voiceOn {
                 HStack(spacing: 12) {
-                    OBSegments(label: "Reply voice", options: [(SpeechSettings.Engine.system, "On this Mac"), (.openai, "OpenAI")],
+                    OBSegments(label: "Reply voice", options: [(SpeechSettings.Engine.system, L10n.tr("On this Mac")), (.openai, "OpenAI")],
                                selection: Binding(get: { state.voiceEngine }, set: { e in
                                    state.voiceEngine = e
                                    state.voiceName = ""
@@ -41,7 +41,7 @@ extension OnboardingView {
                         Label(L10n.tr("Play a test reply"), systemImage: "speaker.wave.2.fill").labelStyle(.titleAndIcon)
                     }
                     .buttonStyle(OBSecondaryButton())
-                    .obControl("Play a test reply", hint: "Speaks one sample line in the chosen voice. No microphone needed.")
+                    .obControl(L10n.tr("Play a test reply"), hint: "Speaks one sample line in the chosen voice. No microphone needed.")
                 }
                 Text(voiceNote).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             }
@@ -60,7 +60,7 @@ extension OnboardingView {
     @ViewBuilder var speechModelList: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(L10n.tr("Speech to text")).font(.system(.headline)).foregroundStyle(OB.ink)
-                .obLabel("Speech to text").accessibilityAddTraits(.isHeader)
+                .obLabel(L10n.tr("Speech to text")).accessibilityAddTraits(.isHeader)
             if !speech.available {
                 Text(L10n.tr("On-device speech needs Python 3.12 or 3.13 in this brain. You can still use the cloud, or set it up later in Settings > Voice."))
                     .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
@@ -125,7 +125,7 @@ extension OnboardingView {
         case .checking, .unavailable:
             if speech.available && !speech.needsRuntime && !isStatic { ProgressView().controlSize(.small) }
         case .missing, .failed:
-            Button(s == .missing ? "Download" : "Try again") { download(m) }
+            Button(s == .missing ? L10n.tr("Download") : L10n.tr("Try again")) { download(m) }
                 .buttonStyle(OBSecondaryButton())
                 .disabled(speech.working != nil || speech.needsRuntime || !speech.available)
                 .obControl("Download \(m.name)", hint: "Downloads \(m.size) once from Hugging Face, checks every file, then keeps your voice on this Mac")
@@ -135,7 +135,7 @@ extension OnboardingView {
                 .obControl("Cancel download", hint: "Stops the \(m.name) download. Nothing half-downloaded is kept.")
         case .ready:
             if inUse {
-                OBStatusTag(on: true, onText: "In use").obLabel("\(m.name): in use")
+                OBStatusTag(on: true, onText: L10n.tr("In use")).obLabel("\(m.name): in use")
             } else {
                 Button(L10n.tr("Use")) { state.speechModel = m.id }
                     .buttonStyle(OBSecondaryButton())
@@ -162,7 +162,7 @@ extension OnboardingView {
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
             if on {
-                OBStatusTag(on: true, onText: "In use").obLabel("Cloud speech to text: in use")
+                OBStatusTag(on: true, onText: L10n.tr("In use")).obLabel("Cloud speech to text: in use")
             } else {
                 Button(L10n.tr("Use")) { state.speechModel = "" }
                     .buttonStyle(OBSecondaryButton())

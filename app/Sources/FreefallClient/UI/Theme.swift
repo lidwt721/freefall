@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import FreefallCore
 
 /// Freefall design tokens. Every colour, font,
 /// radius, spring and timing used by the overlay and the app comes from here.
@@ -139,7 +140,7 @@ public enum BuddyState: String, CaseIterable, Sendable {
         case .working: return "Working"
         case .waiting: return "Waiting for you"
         case .paused: return "Paused"
-        case .error: return "Error"
+        case .error: return L10n.tr("Error")
         case .done: return "Done"
         }
     }
