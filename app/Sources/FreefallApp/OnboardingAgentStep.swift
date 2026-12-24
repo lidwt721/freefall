@@ -99,7 +99,7 @@ extension OnboardingView {
                     Text(Self.demoLine).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Button("Just looking? Use the Demo model") { pick("Demo") }
+                Button(L10n.tr("Just looking? Use the Demo model")) { pick("Demo") }
                     .buttonStyle(OBTextButton(accent: true))
                     .obControl("Just looking? Use the Demo model", hint: "A scripted model with no key and no network, for a first look")
             }
@@ -113,10 +113,10 @@ extension OnboardingView {
     @ViewBuilder var signedInSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Signed in on this Mac").font(.system(.headline)).foregroundStyle(OB.ink)
+                Text(L10n.tr("Signed in on this Mac")).font(.system(.headline)).foregroundStyle(OB.ink)
                     .obLabel("Signed in on this Mac").accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Check again") { state.checkAgentAccounts() }
+                Button(L10n.tr("Check again")) { state.checkAgentAccounts() }
                     .buttonStyle(OBTextButton(accent: true))
                     .disabled(checkingAccounts && !state.agentAccounts.isEmpty)
                     .obControl("Check again", hint: "Asks the Codex, Claude and Antigravity command line tools again whether they are signed in")
@@ -124,11 +124,11 @@ extension OnboardingView {
             if checkingAccounts {
                 HStack(spacing: 8) {
                     if isStatic { Image(systemName: "hourglass").foregroundStyle(OB.ink2) } else { ProgressView().controlSize(.small) }
-                    Text("Looking for agents signed in on this Mac").font(.callout).foregroundStyle(OB.ink2)
+                    Text(L10n.tr("Looking for agents signed in on this Mac")).font(.callout).foregroundStyle(OB.ink2)
                 }
                 .obLabel("Looking for agents signed in on this Mac")
             } else if signedInCLIs.isEmpty {
-                Text("No signed-in agent found on this Mac. Set one up below.")
+                Text(L10n.tr("No signed-in agent found on this Mac. Set one up below."))
                     .font(.callout).foregroundStyle(OB.ink2)
                     .obLabel("No signed-in agent found on this Mac. Set one up below.")
             } else {
@@ -143,12 +143,12 @@ extension OnboardingView {
             }
             if !checkingAccounts, [.signedOut, .apiKeyOnly].contains(state.agentAccounts[.codex]) || state.chatgptSigningIn != .idle {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Codex is on this Mac but not signed in with ChatGPT. Sign in to use your ChatGPT plan, with no API key.")
+                    Text(L10n.tr("Codex is on this Mac but not signed in with ChatGPT. Sign in to use your ChatGPT plan, with no API key."))
                         .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
                     ChatGPTSignInControls(state: state)
                 }
             }
-            Text("Freefall only asks each tool whether it is signed in. It never opens their sign-in files.")
+            Text(L10n.tr("Freefall only asks each tool whether it is signed in. It never opens their sign-in files."))
                 .font(.caption).foregroundStyle(OB.ink2)
         }
     }
@@ -177,7 +177,7 @@ extension OnboardingView {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(cli.accountName).font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
-                    Text("Signed in on this Mac").font(.callout).foregroundStyle(OB.ink2)
+                    Text(L10n.tr("Signed in on this Mac")).font(.callout).foregroundStyle(OB.ink2)
                 }
                 Text(cli.cardLine).font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
                 if case .provider(let name) = cli.route {
@@ -187,7 +187,7 @@ extension OnboardingView {
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
             if selected {
-                Label("Selected", systemImage: "checkmark.circle.fill")
+                Label(L10n.tr("Selected"), systemImage: "checkmark.circle.fill")
                     .font(.system(.callout, weight: .semibold)).foregroundStyle(OB.accentText).labelStyle(.titleAndIcon)
                     .obLabel("\(cli.accountName): selected")
             } else {
@@ -213,7 +213,7 @@ extension OnboardingView {
     @ViewBuilder var manualSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             Button { withAnimation(pageAnimation) { manualOpen = !showManual } } label: {
-                Label("Configure manually", systemImage: showManual ? "chevron.down" : "chevron.right")
+                Label(L10n.tr("Configure manually"), systemImage: showManual ? "chevron.down" : "chevron.right")
                     .labelStyle(.titleAndIcon)
             }
             .buttonStyle(OBTextButton())
@@ -235,7 +235,7 @@ extension OnboardingView {
                         Text(dataLine(state.provider)).font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink)
                     }
                     if !state.chatgptSignIn.usable, state.chatgptSignIn != .unchecked, state.chatgptSignIn != .missing {
-                        Label("ChatGPT plan: \(state.chatgptSignIn.summary)", systemImage: "info.circle")
+                        Label(L10n.tr("ChatGPT plan: %@", state.chatgptSignIn.summary), systemImage: "info.circle")
                             .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -250,14 +250,14 @@ extension OnboardingView {
             HStack(spacing: 10) {
                 if hasKey && !keyDraft.replacing {
                     OBStatusTag(on: true, onText: keyCheck == .done(.notVerified) ? "Key saved, not verified" : "Key saved in Keychain")
-                    Button("Replace") { keyDraft.beginReplacement(); keyCheck = .idle }.buttonStyle(OBTextButton(accent: true))
+                    Button(L10n.tr("Replace")) { keyDraft.beginReplacement(); keyCheck = .idle }.buttonStyle(OBTextButton(accent: true))
                         .obControl("Replace key", hint: "Paste a new \(chosen.name) key")
                 } else {
                     Group {
                         if isStatic {
-                            OBFieldLook(text: "Paste your \(chosen.name) key", placeholder: true)
+                            OBFieldLook(text: L10n.tr("Paste your %@ key", chosen.name), placeholder: true)
                         } else {
-                            SecureField("Paste your \(chosen.name) key", text: $keyDraft.value)
+                            SecureField(L10n.tr("Paste your %@ key", chosen.name), text: $keyDraft.value)
                                 .textFieldStyle(.roundedBorder).font(.body)
                                 .onSubmit(checkAndSaveKey)
                         }
@@ -276,7 +276,7 @@ extension OnboardingView {
                         .fixedSize(horizontal: false, vertical: true)
                         .obLabel(verdict.message)
                     if (verdict == .unreachable || verdict == .refused) && keyDraft.canSave {
-                        Button("Save without checking") {
+                        Button(L10n.tr("Save without checking")) {
                             saveKey()
                             if hasKey { keyCheck = .done(.notVerified) }
                         }
@@ -286,22 +286,22 @@ extension OnboardingView {
                 }
             }
             if keyDraft.saveFailed {
-                Label("Could not save to Keychain. Try again.", systemImage: "exclamationmark.triangle.fill")
+                Label(L10n.tr("Could not save to Keychain. Try again."), systemImage: "exclamationmark.triangle.fill")
                     .font(.callout).foregroundStyle(OB.ink)
             }
-            Text("Get one at \(chosen.keyHint). Kept as \(account) in your login Keychain.")
+            Text(L10n.tr("Get one at %@. Kept as %@ in your login Keychain.", chosen.keyHint, account))
                 .font(.callout).foregroundStyle(OB.ink2)
         }
     }
 
     var modelRow: some View {
         HStack(spacing: 10) {
-            Text("Model").font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
+            Text(L10n.tr("Model")).font(.system(.callout, weight: .semibold)).foregroundStyle(OB.ink2)
             Group {
                 if isStatic {
                     OBFieldLook(text: state.model, mono: true).frame(width: 220)
                 } else {
-                    TextField("Model", text: $state.model).font(.system(.body, design: .monospaced))
+                    TextField(L10n.tr("Model"), text: $state.model).font(.system(.body, design: .monospaced))
                         .textFieldStyle(.roundedBorder).frame(width: 220)
                         .onSubmit { state.applyBrainSettings() }  // as in Settings: a running brain picks it up
                 }

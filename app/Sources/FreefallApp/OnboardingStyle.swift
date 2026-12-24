@@ -1,5 +1,6 @@
 import AppKit
 import FreefallClient
+import FreefallCore
 import SwiftUI
 
 /// Onboarding look: big type, few colours, every text pair at least WCAG AA
@@ -183,7 +184,7 @@ struct OBChoiceCard: View {
                     Text(title).font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
                     Spacer(minLength: 4)
                     if selected {
-                        Label("Selected", systemImage: "checkmark.circle.fill")
+                        Label(L10n.tr("Selected"), systemImage: "checkmark.circle.fill")
                             .font(.system(.callout, weight: .semibold)).foregroundStyle(OB.accentText)
                             .labelStyle(.titleAndIcon)
                     }
