@@ -152,6 +152,13 @@ final class AppState: ObservableObject {
             }
         }
     }
+    /// UI language (`en` or `zh-Hans`), switchable live in Settings.
+    @Published var uiLanguage: String = L10n.language {
+        didSet {
+            defaults.set(uiLanguage, forKey: L10n.languageKey)
+            L10n.language = uiLanguage
+        }
+    }
     @Published var brainURL: String { didSet { defaults.set(brainURL, forKey: "brainURL") } }
     @Published var provider: String {
         didSet {
@@ -464,6 +471,7 @@ final class AppState: ObservableObject {
          loginItem: LaunchAtLogin = LaunchAtLogin(), microphones: AudioInputListing = CoreAudioInputs(),
          mic: any MicrophoneStreaming = MicStreamer()) {
         self.defaults = store
+        uiLanguage = store.string(forKey: L10n.languageKey) ?? L10n.language
         self.memory = memory
         self.loginItem = loginItem
         self.microphones = microphones

@@ -13,7 +13,7 @@ extension OnboardingView {
     @ViewBuilder var voiceStep: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
-                Text("Hold").font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
+                Text(L10n.tr("Hold")).font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
                 if state.companion.talk == .defaultTalk {
                     OBKeycap(text: "⌃ control")
                     Text("+").font(.title3).foregroundStyle(OB.ink2)
@@ -21,7 +21,7 @@ extension OnboardingView {
                 } else {
                     OBKeycap(text: state.companion.talk.display)
                 }
-                Text("to talk, in any app.").font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
+                Text(L10n.tr("to talk, in any app.")).font(.system(.title3, weight: .semibold)).foregroundStyle(OB.ink)
             }
             .accessibilityElement(children: .ignore)
             .obLabel("Hold \(state.companion.talk.words) to talk, in any app. Change it in Settings > Shortcuts.")
@@ -38,7 +38,7 @@ extension OnboardingView {
                                    state.voiceName = ""
                                }))
                     Button { state.playTestReply() } label: {
-                        Label("Play a test reply", systemImage: "speaker.wave.2.fill").labelStyle(.titleAndIcon)
+                        Label(L10n.tr("Play a test reply"), systemImage: "speaker.wave.2.fill").labelStyle(.titleAndIcon)
                     }
                     .buttonStyle(OBSecondaryButton())
                     .obControl("Play a test reply", hint: "Speaks one sample line in the chosen voice. No microphone needed.")
@@ -59,13 +59,13 @@ extension OnboardingView {
 
     @ViewBuilder var speechModelList: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Speech to text").font(.system(.headline)).foregroundStyle(OB.ink)
+            Text(L10n.tr("Speech to text")).font(.system(.headline)).foregroundStyle(OB.ink)
                 .obLabel("Speech to text").accessibilityAddTraits(.isHeader)
             if !speech.available {
-                Text("On-device speech needs Python 3.12 or 3.13 in this brain. You can still use the cloud, or set it up later in Settings > Voice.")
+                Text(L10n.tr("On-device speech needs Python 3.12 or 3.13 in this brain. You can still use the cloud, or set it up later in Settings > Voice."))
                     .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             } else if speech.needsRuntime {
-                Text("On-device speech is not part of this brain. Freefall.dmg includes it. You can still use the cloud.")
+                Text(L10n.tr("On-device speech is not part of this brain. Freefall.dmg includes it. You can still use the cloud."))
                     .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             }
             VStack(spacing: 0) {
@@ -104,7 +104,7 @@ extension OnboardingView {
                 if case .downloading(let p) = s {
                     HStack(spacing: 8) {
                         OBProgressBar(value: p).frame(width: 180)
-                        Text("Downloading \(Int(p * 100))%").font(.callout.monospacedDigit()).foregroundStyle(OB.ink2)
+                        Text(L10n.tr("Downloading %d%%", Int(p * 100))).font(.callout.monospacedDigit()).foregroundStyle(OB.ink2)
                     }
                 } else if case .failed(let why) = s {
                     Text(why).font(.callout).foregroundStyle(OB.ink).fixedSize(horizontal: false, vertical: true)
@@ -130,14 +130,14 @@ extension OnboardingView {
                 .disabled(speech.working != nil || speech.needsRuntime || !speech.available)
                 .obControl("Download \(m.name)", hint: "Downloads \(m.size) once from Hugging Face, checks every file, then keeps your voice on this Mac")
         case .downloading:
-            Button("Cancel") { speech.cancel() }
+            Button(L10n.tr("Cancel")) { speech.cancel() }
                 .buttonStyle(OBSecondaryButton())
                 .obControl("Cancel download", hint: "Stops the \(m.name) download. Nothing half-downloaded is kept.")
         case .ready:
             if inUse {
                 OBStatusTag(on: true, onText: "In use").obLabel("\(m.name): in use")
             } else {
-                Button("Use") { state.speechModel = m.id }
+                Button(L10n.tr("Use")) { state.speechModel = m.id }
                     .buttonStyle(OBSecondaryButton())
                     .obControl("Use \(m.name)", hint: "Already on this Mac. Turns your speech into text here.")
             }
@@ -155,8 +155,8 @@ extension OnboardingView {
                 .font(.system(size: 15, weight: .semibold)).foregroundStyle(on ? OB.accentText : OB.ink2)
                 .frame(width: 22).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Cloud").font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
-                Text("No download. Your voice goes with your request, to the companies you agreed to.")
+                Text(L10n.tr("Cloud")).font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
+                Text(L10n.tr("No download. Your voice goes with your request, to the companies you agreed to."))
                     .font(.callout).foregroundStyle(OB.ink2).fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityElement(children: .combine)
@@ -164,7 +164,7 @@ extension OnboardingView {
             if on {
                 OBStatusTag(on: true, onText: "In use").obLabel("Cloud speech to text: in use")
             } else {
-                Button("Use") { state.speechModel = "" }
+                Button(L10n.tr("Use")) { state.speechModel = "" }
                     .buttonStyle(OBSecondaryButton())
                     .obControl("Use cloud speech to text", hint: "Sends your voice with your request instead of keeping it on this Mac")
             }
