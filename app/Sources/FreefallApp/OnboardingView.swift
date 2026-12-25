@@ -127,8 +127,8 @@ struct OnboardingView: View {
     var primaryTitle: String {
         switch flow.step {
         case .share: return L10n.tr("I understand")
-        case .practice: return "Done"
-        default: return "Continue"
+        case .practice: return L10n.tr("Done")
+        default: return L10n.tr("Continue")
         }
     }
 
@@ -147,7 +147,7 @@ struct OnboardingView: View {
         case .permissions: return L10n.tr("Goes to Voice")
         default:
             var f = flow
-            return f.next(facts) ? "Goes to \(f.step.name)" : L10n.tr("Goes to the next step")
+            return f.next(facts) ? L10n.tr("Goes to %@", f.step.name) : L10n.tr("Goes to the next step")
         }
     }
 
@@ -230,7 +230,7 @@ struct OnboardingView: View {
 
     var progressLabel: String {
         guard let tab = flow.step.tab else { return L10n.tr("All three steps done. Practice, optional.") }
-        return "Step \(tab.number) of \(OnboardingFlow.tabCount): \(tab.name)"
+        return L10n.tr("Step %d of %d: %@", tab.number, OnboardingFlow.tabCount, tab.name)
             + (flow.step == .share ? ", what is sent" : "")
     }
 
@@ -277,13 +277,13 @@ struct OnboardingView: View {
     }
 
     var skipHint: String {
-        if let target = flow.skipTarget(facts) { return "Keeps the defaults and goes to \(target.name)" }
+        if let target = flow.skipTarget(facts) { return L10n.tr("Keeps the defaults and goes to %@", target.name) }
         return L10n.tr("Keeps the defaults and finishes setup")
     }
 
     var footerNote: String? {
         switch flow.step {
-        case .permissions: return "\(grantedCount) of 3 allowed"
+        case .permissions: return L10n.tr("%d of 3 allowed", grantedCount)
         case .practice where !flow.canFinish(facts): return L10n.tr("Agree to what is sent first")
         default: return nil
         }
@@ -295,7 +295,7 @@ struct OnboardingView: View {
 
     var copy: Copy {
         switch flow.step {
-        case .agent: return Copy(title: L10n.tr("Pick your agent"), subtitle: "It plans every step. Use an account already on this Mac, or set one up.")
+        case .agent: return Copy(title: L10n.tr("Pick your agent"), subtitle: L10n.tr("It plans every step. Use an account already on this Mac, or set one up."))
         case .share: return Copy(title: L10n.tr("What is sent, and to whom"), subtitle: L10n.tr("Nothing leaves your Mac until you agree."))
         case .permissions:
             return grantedCount == 3
@@ -419,13 +419,13 @@ struct OnboardingView: View {
                 .frame(width: 28).accessibilityHidden(true)
             Text(p.name).font(.system(.body, weight: .semibold)).foregroundStyle(OB.ink)
             Spacer()
-            OBStatusTag(on: true, onText: "Allowed")
+            OBStatusTag(on: true, onText: L10n.tr("Allowed"))
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .background(RoundedRectangle(cornerRadius: 12).fill(OB.card))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(OB.ok, lineWidth: 1.5))
         .accessibilityElement(children: .ignore)
-        .obLabel("\(p.name): allowed")
+        .obLabel(L10n.tr("%@: allowed", p.name))
     }
 
     func permissionRow(_ i: Int, current: Bool) -> some View {
@@ -449,9 +449,9 @@ struct OnboardingView: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 8)
-            OBStatusTag(on: false, onText: "Allowed", offText: current ? "Next" : L10n.tr("Not yet"))
+            OBStatusTag(on: false, onText: L10n.tr("Allowed"), offText: current ? L10n.tr("Next") : L10n.tr("Not yet"))
                 .accessibilityElement(children: .ignore)
-                .obLabel("\(p.name): not allowed yet")
+                .obLabel(L10n.tr("%@: not allowed yet", p.name))
             Button(button) {
                 if isMic {
                     Task { await mic.resolve { PermissionsModel.open(p.pane) } }
@@ -490,15 +490,15 @@ struct OnboardingView: View {
                 .obControl(guide == .idle ? L10n.tr("Show me") : L10n.tr("Run again"),
                            hint: "Freefall searches a practice directory in the picture above. Nothing on your Mac is touched.")
                 Text(guide.caption).font(.system(.body, weight: .medium)).foregroundStyle(OB.ink2)
-                    .obLabel("Practice: \(guide.caption)")
+                    .obLabel(L10n.tr("Practice: %@", guide.caption))
             }
             HStack(spacing: 10) {
-                Button(hasKey ? L10n.tr("Or try a dry run on your own screen") : "Or try \u{201C}\(AppState.instantDemoText)\u{201D} on your screen") {
+                Button(hasKey ? L10n.tr("Or try a dry run on your own screen") : L10n.tr("Or try “%@” on your screen", AppState.instantDemoText)) {
                     hasKey ? state.runDemo() : state.runInstantDemo()
                 }
                 .buttonStyle(OBTextButton(accent: true))
                 .disabled(!flow.maySend(facts) || state.demo == .running)
-                .obControl(hasKey ? L10n.tr("Try a dry run on your own screen") : "Try \(AppState.instantDemoText) on your screen",
+                .obControl(hasKey ? L10n.tr("Try a dry run on your own screen") : L10n.tr("Try %@ on your screen", AppState.instantDemoText),
                            hint: L10n.tr("Dry run: Freefall looks and plans on your real screen, and clicks nothing. Uses the model you picked."))
                 if let line = demoLine { Text(line).font(.callout).foregroundStyle(OB.ink2).lineLimit(2) }
             }
@@ -571,7 +571,7 @@ struct OnboardingView: View {
         switch state.demo {
         case .idle: return nil
         case .running: return state.brainNote ?? L10n.tr("Planning on your screen")
-        case .done(let n, _): return state.demoInstant ? L10n.tr("Ran instantly. Dry run, nothing moved.") : "Planned \(n) step\(n == 1 ? "" : "s"). Nothing was clicked."
+        case .done(let n, _): return state.demoInstant ? L10n.tr("Ran instantly. Dry run, nothing moved.") : L10n.tr("Planned %d step%@. Nothing was clicked.", n, n == 1 || L10n.language == L10n.simplifiedChinese ? "" : "s")
         case .failed(let why): return why
         }
     }

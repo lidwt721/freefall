@@ -50,7 +50,7 @@ public enum Disclosure {
     public static func plannerName(provider: String, model: String?) -> String? {
         guard let company = company(vendor: BrainLaunch.provider(named: provider).vendor) else { return nil }
         guard let model, let routed = modelCompany(model), routed != company else { return company }
-        return "\(company) (\(routed) model)"
+        return L10n.tr("%@ (%@ model)", company, routed)
     }
 
     /// Brain specs that send nothing anywhere: the offline safety checks, the
@@ -76,7 +76,7 @@ public enum Disclosure {
     /// `baseURL`: a self-hosted vendor's address as the brain reads it.
     public static func recipient(spec: String?, baseURL: (String) -> String? = { _ in nil }) -> String? {
         guard let raw = spec?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
-        if raw == unknownSpeechSpec { return "an unknown speech-to-text service" }
+        if raw == unknownSpeechSpec { return L10n.tr("an unknown speech-to-text service") }
         let parts = raw.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
         let vendor = parts[0].trimmingCharacters(in: .whitespaces).lowercased()
         let rest = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : ""
@@ -85,7 +85,7 @@ public enum Disclosure {
         if vendor == "jev" || vendor == "typesafe", rest.lowercased().hasPrefix("openrouter:") { return "OpenRouter" }
         if let label = selfHosted[vendor] { return remoteServer(baseURL: baseURL(vendor), label: label) }
         guard let company = company(vendor: vendor) else { return vendor }
-        if let routed = modelCompany(rest), routed != company { return "\(company) (\(routed) model)" }
+        if let routed = modelCompany(rest), routed != company { return L10n.tr("%@ (%@ model)", company, routed) }
         return company
     }
 
@@ -126,8 +126,8 @@ public enum Disclosure {
     /// nil for no address (the brain's default, on this Mac) or a loopback one.
     static func remoteServer(baseURL: String?, label: String) -> String? {
         guard let raw = baseURL?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else { return nil }
-        guard let host = URL(string: raw)?.host, !host.isEmpty else { return "the \(label) server at \(raw)" }
-        return isLoopback(host: host) ? nil : "the \(label) server at \(host)"
+        guard let host = URL(string: raw)?.host, !host.isEmpty else { return L10n.tr("the %@ server at %@", label, raw) }
+        return isLoopback(host: host) ? nil : L10n.tr("the %@ server at %@", label, host)
     }
 
     /// The company a decider (the safety check, `decider` in the brain's
@@ -216,7 +216,7 @@ public enum Disclosure {
         switch names.count {
         case 0: return ""
         case 1: return names[0]
-        default: return names.dropLast().joined(separator: ", ") + " and " + names[names.count - 1]
+        default: return names.dropLast().joined(separator: ", ") + L10n.tr(" and ") + names[names.count - 1]
         }
     }
 
@@ -225,21 +225,21 @@ public enum Disclosure {
     /// With memory on (the default) it also says what memory sends.
     public static func firstRun(recipients: [String], voiceLocal: Bool = false, memoryOn: Bool = false) -> String {
         guard !recipients.isEmpty else {
-            let base = "Freefall reads your screen, your voice and the text of the app you are using on this Mac only, while it is running."
+            let base = L10n.tr("Freefall reads your screen, your voice and the text of the app you are using on this Mac only, while it is running.")
             return memoryOn ? base + " " + memoryLocal : base
         }
         let base = voiceLocal
-            ? "Freefall sends your screen and the text of the app you are using to \(list(recipients)), while it is running. Your voice stays on this Mac."
-            : "Freefall sends your screen, your voice and the text of the app you are using to \(list(recipients)), while it is running."
+            ? L10n.tr("Freefall sends your screen and the text of the app you are using to %@, while it is running. Your voice stays on this Mac.", list(recipients))
+            : L10n.tr("Freefall sends your screen, your voice and the text of the app you are using to %@, while it is running.", list(recipients))
         return memoryOn ? base + " " + memorySent : base
     }
 
-    static let voiceStays = "; your voice stays on this Mac"
+    static let voiceStays = L10n.tr("; your voice stays on this Mac")
 
     /// Push to talk's last speech path (FreefallClient/OnDeviceSpeech.swift),
     /// shown under the first-run text: it sends nothing, so it adds no company.
     public static let onDeviceSpeech =
-        "If your speech setting cannot turn a push to talk into text, Apple's speech recognition does it on this Mac. Nothing is sent for that."
+        L10n.tr("If your speech setting cannot turn a push to talk into text, Apple's speech recognition does it on this Mac. Nothing is sent for that.")
 
     /// Who receives per-app notes: the planner only (they go into its prompt),
     /// named as in `recipients`; for the Local model, its server when that is
@@ -341,13 +341,13 @@ public enum Disclosure {
                                     voiceOnly: Bool = false) -> String {
         let app = targetApp.flatMap { $0.isEmpty ? nil : $0 }
         if capture == .app && app == nil { return L10n.tr("Private: no app picked") }
-        if recipients.isEmpty { return "Stays on this Mac" }
+        if recipients.isEmpty { return L10n.tr("Stays on this Mac") }
         if voiceOnly {
             return active ? L10n.tr("Voice → %@", recipients.joined(separator: ", "))
                 : L10n.tr("Voice shared with %@ when you talk", list(recipients))
         }
         guard active else { return L10n.tr("Shared with %@ when you ask", list(recipients)) }
-        return "\(capture == .screen ? "Screen" : app ?? "") → \(recipients.joined(separator: ", "))"
+        return "\(capture == .screen ? L10n.tr("Screen") : app ?? "") → \(recipients.joined(separator: ", "))"
     }
 
     /// The indicator sentence (tooltip, popover, Settings): what is sent, and

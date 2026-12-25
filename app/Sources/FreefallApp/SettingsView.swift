@@ -209,8 +209,8 @@ struct SettingsView: View {
     var statusDot: some View {
         let (text, color): (String, Color) = {
             switch state.status {
-            case .connected: return ("Connected", P.landed)
-            case .connecting: return ("Connecting", P.hold)
+            case .connected: return (L10n.tr("Connected"), P.landed)
+            case .connecting: return (L10n.tr("Connecting"), P.hold)
             case .unreachable: return (L10n.tr("Not reachable"), P.cutaway)
             case .off: return (L10n.tr("Not connected"), P.ink3)
             }
@@ -308,7 +308,7 @@ struct SettingsView: View {
                     Text(stale).font(T.callout).foregroundStyle(P.ink2)
                 }
                 permissionRow(L10n.tr("Microphone"), mic.status == .authorized,
-                              button: mic.status == .notDetermined ? "Allow" : "Open") {
+                              button: mic.status == .notDetermined ? L10n.tr("Allow") : L10n.tr("Open")) {
                     Task { await mic.resolve { PermissionsModel.open("Privacy_Microphone") } }
                 }
                 .disabled(mic.requesting)
@@ -327,7 +327,7 @@ struct SettingsView: View {
         return apps
     }
 
-    func permissionRow(_ name: String, _ ok: Bool, button: String = "Open", action: @escaping () -> Void) -> some View {
+    func permissionRow(_ name: String, _ ok: Bool, button: String = L10n.tr("Open"), action: @escaping () -> Void) -> some View {
         LabeledContent(name) {
             HStack {
                 Image(systemName: ok ? "checkmark.circle.fill" : "circle").foregroundStyle(ok ? P.landed : P.ink3)
@@ -383,7 +383,7 @@ struct SettingsView: View {
                         Text(L10n.tr("Not connected (system default)")).tag(uid)
                     }
                 }
-                LabeledContent("Format") { Text(L10n.tr("24 kHz mono, 40 ms chunks")).font(T.mono).foregroundStyle(P.ink2) }
+                LabeledContent(L10n.tr("Format")) { Text(L10n.tr("24 kHz mono, 40 ms chunks")).font(T.mono).foregroundStyle(P.ink2) }
                 Text(L10n.tr("The microphone opens while you hold the talk keys, and stays open while Live is on. A chosen microphone that is unplugged falls back to the system default."))
                     .font(T.callout).foregroundStyle(P.ink2)
             }
@@ -442,9 +442,9 @@ struct SettingsView: View {
                     Text(L10n.tr("Fast")).font(T.caption).foregroundStyle(P.ink3)
                 }
                 .disabled(!state.voiceOn)
-                LabeledContent("Test") {
+                LabeledContent(L10n.tr("Test")) {
                     Button(L10n.tr("Play a test reply")) { state.playTestReply() }
-                        .accessibilityHint("Speaks one sample line in the chosen voice. No microphone needed.")
+                        .accessibilityHint(L10n.tr("Speaks one sample line in the chosen voice. No microphone needed."))
                 }
                 .disabled(!state.voiceOn)
                 Text(state.voiceEngine == .system
@@ -498,10 +498,10 @@ struct SettingsView: View {
                 Text(L10n.tr("Nothing remembered yet.")).font(T.callout).foregroundStyle(P.ink3)
             } else {
                 ForEach(memoryContents.preferences) { e in
-                    LabeledContent("Preference") { Text(e.text).font(T.callout).lineLimit(2).textSelection(.enabled) }
+                    LabeledContent(L10n.tr("Preference")) { Text(e.text).font(T.callout).lineLimit(2).textSelection(.enabled) }
                 }
                 ForEach(memoryContents.tasks) { e in
-                    LabeledContent("Task") { Text(e.text).font(T.callout).lineLimit(1).truncationMode(.middle).textSelection(.enabled) }
+                    LabeledContent(L10n.tr("Task")) { Text(e.text).font(T.callout).lineLimit(1).truncationMode(.middle).textSelection(.enabled) }
                 }
             }
             Button(L10n.tr("Clear memory")) {
@@ -551,7 +551,7 @@ struct SettingsView: View {
             if let why = appNotes.error { Text(why).font(T.callout).foregroundStyle(.red) }
         }
         .confirmationDialog(
-            "Remove all notes for \(removeNotesApp ?? "this app")?",
+            L10n.tr("Remove all notes for %@?", removeNotesApp ?? L10n.tr("this app")),
             isPresented: Binding(get: { removeNotesApp != nil }, set: { if !$0 { removeNotesApp = nil } }),
             titleVisibility: .visible
         ) {
@@ -582,7 +582,7 @@ struct SettingsView: View {
             }
             Section(header: FormHeader(L10n.tr("Something not working?"))) {
                 HStack {
-                    Button(L10n.tr("Copy a report")) { reportNote = state.pasteboard.write(state.diagnosticReport()) ? "Copied" : L10n.tr("Could not copy") }
+                    Button(L10n.tr("Copy a report")) { reportNote = state.pasteboard.write(state.diagnosticReport()) ? L10n.tr("Copied") : L10n.tr("Could not copy") }
                     if let reportNote { Text(reportNote).font(T.caption).foregroundStyle(P.ink2) }
                 }
                 Text(DiagnosticReport.contents).font(T.callout).foregroundStyle(P.ink2)
