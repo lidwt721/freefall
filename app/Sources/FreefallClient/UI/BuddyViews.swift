@@ -226,7 +226,7 @@ public struct ConfirmPill: View {
             }
             .frame(width: 22, height: 22)
             Text(summary).font(Theme.Typography.label).foregroundStyle(Theme.Palette.ink).lineLimit(1)
-            Text("in \(secs) s").font(Theme.Typography.callout.monospacedDigit()).foregroundStyle(Theme.Palette.ink2)
+            Text(L10n.tr("in %d s", secs)).font(Theme.Typography.callout.monospacedDigit()).foregroundStyle(Theme.Palette.ink2)
             Rectangle().fill(Theme.Palette.hairlineStrong).frame(width: 0.5, height: 18)
             Button(L10n.tr("Cancel"), action: onCancel)
                 .buttonStyle(PillTextButton(color: Theme.Palette.ink, filled: true))
@@ -244,7 +244,7 @@ public struct ConfirmPill: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Freefall wants to \(summary.lowercased()) in \(secs) seconds")
         .accessibilityAction(named: L10n.tr("Cancel"), onCancel)
-        .accessibilityAction(named: "Do it now") { onApprove(.accessibility) }
+        .accessibilityAction(named: L10n.tr("Do it now")) { onApprove(.accessibility) }
     }
 
     /// A click, or a key on the focused button (full keyboard access).

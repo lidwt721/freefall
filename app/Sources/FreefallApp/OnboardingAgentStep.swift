@@ -38,7 +38,7 @@ extension OnboardingView {
         let r = Disclosure.recipients(provider: provider, model: model, liveProvider: nil,
                                       openAIKey: state.keyIsSaved("OPENAI_API_KEY"),
                                       localBaseURL: state.localBaseURL, voiceLocal: state.voiceStaysLocal)
-        return r.isEmpty ? L10n.tr("Data stays on this Mac") : "Data goes to \(Disclosure.list(r))"
+        return r.isEmpty ? L10n.tr("Data stays on this Mac") : L10n.tr("Data goes to %@", Disclosure.list(r))
     }
 
     func pick(_ name: String) {
@@ -64,7 +64,7 @@ extension OnboardingView {
         case .running: return state.brainNote ?? L10n.tr("Starting Freefall on this Mac")
         case .done:
             let time = state.firstLookMS.map { " in \($0) ms" } ?? ""
-            return "Done\(time): \u{201C}\(AppState.instantDemoText)\u{201D} became a scroll, with no model. Dry run, nothing moved."
+            return L10n.tr("Done%@: “%@” became a scroll, with no model. Dry run, nothing moved.", time, AppState.instantDemoText)
         case .failed(let why): return why
         }
     }
@@ -73,13 +73,13 @@ extension OnboardingView {
     @ViewBuilder var firstLookSection: some View {
         if state.firstLookAvailable || state.firstLookState != .idle {
             HStack(spacing: 10) {
-                Button(state.firstLookState == .idle ? "See it work first: try \u{201C}\(AppState.instantDemoText)\u{201D}"
-                                                     : "Try \u{201C}\(AppState.instantDemoText)\u{201D} again") {
+                Button(state.firstLookState == .idle ? L10n.tr("See it work first: try “%@”", AppState.instantDemoText)
+                                                     : L10n.tr("Try “%@” again", AppState.instantDemoText)) {
                     state.runFirstLook()
                 }
                 .buttonStyle(OBTextButton(accent: true))
                 .disabled(state.firstLook || !state.firstLookAvailable)
-                .obControl("See it work first: try \(AppState.instantDemoText)", hint: Self.firstLookHint)
+                .obControl(L10n.tr("See it work first: try %@", AppState.instantDemoText), hint: Self.firstLookHint)
                 if let line = firstLookLine {
                     Text(line).font(.callout).foregroundStyle(OB.ink2).lineLimit(2)
                         .obLabel(line)
@@ -189,7 +189,7 @@ extension OnboardingView {
             if selected {
                 Label(L10n.tr("Selected"), systemImage: "checkmark.circle.fill")
                     .font(.system(.callout, weight: .semibold)).foregroundStyle(OB.accentText).labelStyle(.titleAndIcon)
-                    .obLabel("\(cli.accountName): selected")
+                    .obLabel(L10n.tr("%@: selected", cli.accountName))
             } else {
                 Button(cli.buttonTitle) { use(cli) }
                     .buttonStyle(OBSecondaryButton())
@@ -218,10 +218,10 @@ extension OnboardingView {
             }
             .buttonStyle(OBTextButton())
             .obControl(L10n.tr("Configure manually"), hint: L10n.tr("An API key, kept in the Keychain, or a model running on this Mac"),
-                       value: showManual ? "Open" : "Closed")
+                       value: showManual ? L10n.tr("Open") : L10n.tr("Closed"))
             if showManual {
                 VStack(alignment: .leading, spacing: 10) {
-                    OBSegments(label: "Provider", options: Self.manualProviders,
+                    OBSegments(label: L10n.tr("Provider"), options: Self.manualProviders,
                                selection: Binding(get: { state.provider }, set: { pick($0) }))
                     if Self.manualProviders.contains(where: { $0.value == state.provider }) {
                         if state.provider == "Local" {
@@ -251,7 +251,7 @@ extension OnboardingView {
                 if hasKey && !keyDraft.replacing {
                     OBStatusTag(on: true, onText: keyCheck == .done(.notVerified) ? L10n.tr("Key saved, not verified") : L10n.tr("Key saved in Keychain"))
                     Button(L10n.tr("Replace")) { keyDraft.beginReplacement(); keyCheck = .idle }.buttonStyle(OBTextButton(accent: true))
-                        .obControl(L10n.tr("Replace key"), hint: "Paste a new \(chosen.name) key")
+                        .obControl(L10n.tr("Replace key"), hint: L10n.tr("Paste a new %@ key", chosen.name))
                 } else {
                     Group {
                         if isStatic {
@@ -262,11 +262,11 @@ extension OnboardingView {
                                 .onSubmit(checkAndSaveKey)
                         }
                     }
-                    .obControl("\(chosen.name) API key", hint: "Checked with \(chosen.name), then saved to the login Keychain, never to a file. Return does this.")
-                    Button(keyCheck == .checking ? L10n.tr("Checking") : "Check and save", action: checkAndSaveKey)
+                    .obControl(L10n.tr("%@ API key", chosen.name), hint: L10n.tr("Checked with %@, then saved to the login Keychain, never to a file. Return does this.", chosen.name))
+                    Button(keyCheck == .checking ? L10n.tr("Checking") : L10n.tr("Check and save"), action: checkAndSaveKey)
                         .buttonStyle(OBSecondaryButton())
                         .disabled(!keyDraft.canSave || keyCheck == .checking)
-                        .obControl("Check and save key", hint: "Asks \(chosen.name) whether the key works (a free request, no screenshot), then saves it to the login Keychain")
+                        .obControl(L10n.tr("Check and save key"), hint: L10n.tr("Asks %@ whether the key works (a free request, no screenshot), then saves it to the login Keychain", chosen.name))
                 }
             }
             if case .done(let verdict) = keyCheck {
@@ -281,7 +281,7 @@ extension OnboardingView {
                             if hasKey { keyCheck = .done(.notVerified) }
                         }
                         .buttonStyle(OBTextButton(accent: true))
-                            .obControl(L10n.tr("Save without checking"), hint: "Saves the key to the login Keychain without asking \(chosen.name)")
+                            .obControl(L10n.tr("Save without checking"), hint: L10n.tr("Saves the key to the login Keychain without asking %@", chosen.name))
                     }
                 }
             }
@@ -306,7 +306,7 @@ extension OnboardingView {
                         .onSubmit { state.applyBrainSettings() }  // as in Settings: a running brain picks it up
                 }
             }
-            .obControl("Model name", hint: "The model id for \(chosen.name). The default is fine.")
+            .obControl(L10n.tr("Model name"), hint: L10n.tr("The model id for %@. The default is fine.", chosen.name))
         }
     }
 

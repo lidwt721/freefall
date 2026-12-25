@@ -83,11 +83,11 @@ struct PopoverView: View {
     var statusText: (String, Color) {
         switch state.status {
         case .off: return (L10n.tr("Not connected"), P.ink3)
-        case .connecting: return ("Connecting", P.hold)
+        case .connecting: return (L10n.tr("Connecting"), P.hold)
         case .unreachable: return (L10n.tr("Not reachable"), P.cutaway)
         case .connected:
             let s = state.menuBarActivity.displayLabel
-            return s == .idle ? ("Ready", P.landed) : (s.word, s.dot)
+            return s == .idle ? (L10n.tr("Ready"), P.landed) : (s.word, s.dot)
         }
     }
 
@@ -172,7 +172,7 @@ struct PopoverView: View {
                 .frame(width: 28, height: 28)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(state.listening ? L10n.tr("Stop listening") : "Talk")
+            .accessibilityLabel(state.listening ? L10n.tr("Stop listening") : L10n.tr("Talk"))
             .help(L10n.tr("Talk: hold %@", state.companion.talk.display))
             TextField(L10n.tr("Ask Freefall to do something"), text: $state.draft)
                 .textFieldStyle(.plain)
@@ -260,7 +260,7 @@ struct PopoverView: View {
     /// The latest answer in words: copy it, or type it into the field you were in.
     func answerCard(_ text: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(text: state.answerIsProblem ? L10n.tr("What happened") : "Answer",
+            SectionHeader(text: state.answerIsProblem ? L10n.tr("What happened") : L10n.tr("Answer"),
                           trailing: AnyView(Button(L10n.tr("Dismiss")) { state.answer = nil }.buttonStyle(LinkButton())))
             Text(text).font(T.body).foregroundStyle(P.ink).lineLimit(6).textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -327,19 +327,19 @@ struct PopoverView: View {
                 .foregroundStyle(s.status == .todo ? P.ink3 : P.ink).lineLimit(1)
             Spacer()
             if s.status == .waiting {
-                Text("in \(state.countdown) s").font(T.mono).foregroundStyle(P.hold)
+                Text(L10n.tr("in %d s", state.countdown)).font(T.mono).foregroundStyle(P.hold)
             } else if s.totalMs > 0 {
                 Text(String(format: "%.1f s", s.totalMs / 1000)).font(T.mono.monospacedDigit()).foregroundStyle(P.ink3)
             }
         }
         .frame(height: 24)
         .accessibilityElement(children: .combine)
-        .accessibilityValue("\(s.status.rawValue), \(String(format: "%.1f", s.totalMs / 1000)) seconds")
+        .accessibilityValue("\(L10n.tr(s.status.rawValue)), \(String(format: "%.1f", s.totalMs / 1000)) \(L10n.tr("seconds"))")
     }
 
     var recent: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SectionHeader(text: "Recent", trailing: AnyView(Button(L10n.tr("See all"), action: openHistory).buttonStyle(LinkButton())))
+            SectionHeader(text: L10n.tr("Recent"), trailing: AnyView(Button(L10n.tr("See all"), action: openHistory).buttonStyle(LinkButton())))
             if state.recent.isEmpty {
                 Text(L10n.tr("Nothing yet. Ask for something above.")).font(T.callout).foregroundStyle(P.ink2).frame(height: 26)
             }

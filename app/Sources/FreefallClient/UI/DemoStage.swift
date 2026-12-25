@@ -54,7 +54,7 @@ public struct DemoStageView: View {
 
 public final class DemoCard: ObservableObject {
     @Published public var query = ""
-    @Published public var result = "No search yet"
+    @Published public var result = L10n.tr("No search yet")
     public init() {}
 }
 
@@ -62,13 +62,13 @@ public final class DemoCard: ObservableObject {
 public struct BuddySheetView: View {
     public init() {}
     let states: [(BuddyState, String, String)] = [
-        (.idle, "Idle", "Follows your cursor"),
-        (.listening, "Listening", "Rings follow your voice"),
-        (.thinking, "Thinking", "A light shimmer"),
-        (.working, "Working", "Flies, leaves a trail"),
-        (.paused, "Paused", "Amber and still"),
-        (.error, "Can't find Search", "One shake, plain words"),
-        (.done, "Done", "Landed, verified"),
+        (.idle, L10n.tr("Idle"), L10n.tr("Follows your cursor")),
+        (.listening, L10n.tr("Listening"), L10n.tr("Rings follow your voice")),
+        (.thinking, L10n.tr("Thinking"), L10n.tr("A light shimmer")),
+        (.working, L10n.tr("Working"), L10n.tr("Flies, leaves a trail")),
+        (.paused, L10n.tr("Paused"), L10n.tr("Amber and still")),
+        (.error, L10n.tr("Can't find Search"), L10n.tr("One shake, plain words")),
+        (.done, L10n.tr("Done"), L10n.tr("Landed, verified")),
     ]
 
     public var body: some View {
