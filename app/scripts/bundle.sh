@@ -98,11 +98,11 @@ sign() {
   if [ -n "$SIGN_KC" ]; then codesign --keychain "$SIGN_KC" "$@"; else codesign "$@"; fi
 }
 
-echo "==> swift build --disable-sandbox -c $CONFIG (FreefallApp, FixtureApp, freefall-client)"
-swift build --disable-sandbox -c "$CONFIG" --product FreefallApp
-swift build --disable-sandbox -c "$CONFIG" --product FixtureApp
-swift build --disable-sandbox -c "$CONFIG" --product freefall-client
-BIN="$(swift build --disable-sandbox -c "$CONFIG" --show-bin-path)"
+echo "==> swift build -c $CONFIG (FreefallApp, FixtureApp, freefall-client)"
+swift build -c "$CONFIG" --product FreefallApp
+swift build -c "$CONFIG" --product FixtureApp
+swift build -c "$CONFIG" --product freefall-client
+BIN="$(swift build -c "$CONFIG" --show-bin-path)"
 
 make_app() {
   name="$1"; exe="$2"; plist="$3"; ents="$4"; icon="${5:-}"
